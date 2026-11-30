@@ -2,13 +2,17 @@
 
 A Telugu-first voice agent that lets AC and appliance technicians close a job by speaking, built on the **Gemini Live API**.
 Entry for *Build with Google Gemini: Voice & Conversational AI Challenge*, PS02 (voice-driven workflow automation).
+Runs on Google Cloud: Gemini Live on the Gemini Enterprise Agent Platform, Vertex AI Search grounding, Cloud Run.
 
 ```
+                                  ┌──────────── Cloud Run (asia-south1) ────────────┐
 Phone browser (mic, 16 kHz PCM) ──WebSocket──▶ FastAPI relay ──Live API──▶ Gemini Live
-Phone speaker (24 kHz PCM)      ◀──WebSocket── FastAPI relay ◀──────────── voice + tool calls
+Phone speaker (24 kHz PCM)      ◀──WebSocket── FastAPI relay ◀──────────── (Gemini Enterprise Agent Platform)
                                                    │
-                                                   ▼  tool calls checked in Python
-                                     SQLite: jobs · van stock · approvals · closures · action log
+                                                   ├─▶ tool calls checked in Python
+                                                   │   SQLite: jobs · van stock · approvals · closures · action log
+                                                   └─▶ lookup_fault_code ─▶ Gemini + Vertex AI Search over manual PDFs
+                                                                            (Cloud Storage), answer cites manual + page
                                                    ▲
 Supervisor desk (/supervisor) ── approve / reject ─┘  → decision is spoken to the technician
 ```
@@ -26,38 +30,28 @@ Supervisor desk (/supervisor) ── approve / reject ─┘  → decision is sp
 | Discount over ₹200 goes to the supervisor live; the decision is spoken back | `request_discount_approval`, `/supervisor` |
 | Receipt generated and "sent" (demo SMS) | `/receipt/<id>` |
 | Voice undo: "undo cheyyi" reopens the job, returns stock, voids the receipt | `undo_last_action` |
-| Fault-code answers only from the loaded manuals, with manual and page | `lookup_fault_code`, `app/data/fault_codes.json` |
+| Fault-code answers grounded in real manual PDFs with Vertex AI Search, citing manual and page | `lookup_fault_code` in `app/tools.py` |
 | Visible latency (per turn, p50, p90, % under 1 s), barge-in count, cost per closure | phone screen + `/supervisor` |
 
 The business rules live in plain Python, not in the prompt, so the model cannot close a job without a yes,
 give a discount over the limit without approval, or use stock the van doesn't have. `tests/` checks these.
 
-## Run it on your laptop (about 10 minutes)
+## Run it
 
-You need Python 3.11 or newer and Chrome.
+FieldVoice runs on **Google Cloud**: Gemini Live on the Gemini Enterprise Agent Platform (formerly Vertex AI),
+Vertex AI Search over the service manuals, and Cloud Run hosting, all billed to your project. No API key.
 
-1. **Get a Gemini API key.** Go to <https://aistudio.google.com/apikey>, pick your Google Cloud project that has the
-   hackathon credit, and create a key.
-2. **Open a terminal in this folder** (`fieldvoice/`) and set up Python:
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate          # Windows: .venv\Scripts\activate
-   pip install -r requirements.txt
-   ```
-3. **Add your key.** Copy `.env.example` to `.env` and paste the key after `GEMINI_API_KEY=`.
-   `.env` is ignored by git, so the key never gets committed.
-4. **Start the server:**
-   ```bash
-   uvicorn app.main:app --reload
-   ```
-5. Open **<http://localhost:8000>** (technician phone) and **<http://localhost:8000/supervisor>** (supervisor desk) side by side.
-   Tap the mic and speak. Use headphones for the first try so the agent doesn't hear itself.
-6. **Run the tests** any time: `python -m pytest -q`
+**Follow [GCP_SETUP.md](GCP_SETUP.md)** step by step. The short version once set up:
 
-If the phone screen shows an error, it is the real error from Gemini. The most common one is the model name:
-check the current Live model id on <https://ai.google.dev/gemini-api/docs/live-api> and set `GEMINI_MODEL` in `.env`.
+```bash
+source .venv/bin/activate
+uvicorn app.main:app --reload       # laptop: http://localhost:8000 and /supervisor
+./deploy.sh                         # Cloud Run: prints the phone link and the supervisor link
+python -m pytest -q                 # tests, no cloud needed
+```
 
-To try it on your phone, deploy to Cloud Run (below): browsers only allow the mic on `https` or `localhost`.
+Use headphones for the first try so the agent doesn't hear itself. If the phone screen shows an error,
+it is the real error from Google Cloud; GCP_SETUP.md step 4 lists the common ones.
 
 ## Demo script (Telugu-English, about 90 seconds)
 
@@ -73,20 +67,9 @@ To try it on your phone, deploy to Cloud Run (below): browsers only allow the mi
 Record real rooftop/compressor noise on your phone (30 seconds is enough) and load it in the Noise test panel;
 judges asked for real noise.
 
-## Deploy to Cloud Run (gives you an https link for the phone)
-
-```bash
-gcloud run deploy fieldvoice --source . --region asia-south1 --allow-unauthenticated \
-  --set-env-vars GEMINI_MODEL=gemini-3.8-live --set-secrets GEMINI_API_KEY=gemini-api-key:latest \
-  --timeout 3600 --session-affinity
-```
-
-Create the secret first with `gcloud secrets create gemini-api-key --data-file=-` and paste the key.
-`asia-south1` is Mumbai, closest to AP/Telangana. The SQLite file resets when the container restarts; that is fine for a demo.
-
 ## Known limits (be honest about these in the video)
 
-- Fault-code entries in `app/data/fault_codes.json` are sample text. Replace them with text from real manuals you have.
+- Without a Vertex AI Search data store, fault codes fall back to sample notes in `app/data/fault_codes.json`.
 - Receipt "SMS" is logged, not sent.
 - One technician (VAN-07) and three seeded jobs.
 - Latency is measured in the browser from the end of your speech to the first reply audio, so it includes

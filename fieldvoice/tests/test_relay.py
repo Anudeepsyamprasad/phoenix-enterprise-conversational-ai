@@ -60,7 +60,7 @@ def test_relay_runs_tools_and_streams_audio(monkeypatch):
                 def connect(model, config):
                     return FakeConnect(fake)
 
-    monkeypatch.setattr(main.genai, "Client", lambda: FakeClient)
+    monkeypatch.setattr(main.gemini, "client", lambda: FakeClient)
     with TestClient(main.app) as c, c.websocket_connect("/ws/live") as ws:
         assert json.loads(ws.receive_text())["type"] == "ready"
         ws.send_bytes(b"\x00\x00" * 640)

@@ -41,6 +41,7 @@ async function refresh() {
   let s;
   try { s = await (await fetch("/api/state")).json(); } catch (e) { return; }
   $("live").textContent = `${s.live_sessions} live · ${s.model}`;
+  $("platform").textContent = `${s.platform} · manuals: ${s.manual_grounding}`;
   $("live").className = "pill " + (s.live_sessions ? "good" : "");
   renderApprovals(s.approvals);
   $("p50").textContent = ms(s.latency.p50);

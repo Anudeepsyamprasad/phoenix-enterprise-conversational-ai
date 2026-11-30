@@ -150,7 +150,7 @@ function onServer(e) {
   }
   const m = JSON.parse(e.data);
   switch (m.type) {
-    case "ready": setStatus("live", "good"); $("hint").textContent = "Listening… మాట్లాడండి"; break;
+    case "ready": setStatus("live", "good"); $("hint").textContent = "Listening… మాట్లాడండి · " + (m.platform || ""); break;
     case "error": setStatus("error", "bad"); addCard(esc(m.message), "bad"); break;
     case "interrupted":
       if (player) player.port.postMessage("clear");       // stop talking at once
@@ -180,8 +180,13 @@ function onToolResult(m) {
   } else if (m.name === "undo_last_action" && r.ok) {
     addCard(`↩ ${esc(r.undone)}`, "warn");
   } else if (m.name === "lookup_fault_code" && r.found) {
-    const x = r.results[0];
-    addCard(`📖 <b>${esc(x.brand)} ${esc(x.code)}</b>: ${esc(x.meaning)}<br><span class="muted">${esc(x.source)}</span>`, "tool");
+    if (r.answer) {
+      const src = (r.sources || []).map((x) => esc(x.manual) + (x.page ? `, page ${esc(x.page)}` : "")).join(" · ");
+      addCard(`📖 <b>From the manuals (${esc(r.grounding)})</b><br>${esc(r.answer)}<br><span class="muted">${src}</span>`, "tool");
+    } else {
+      const x = r.results[0];
+      addCard(`📖 <b>${esc(x.brand)} ${esc(x.code)}</b>: ${esc(x.meaning)}<br><span class="muted">${esc(x.source)} (${esc(r.grounding)})</span>`, "tool");
+    }
   }
   const tm = document.createElement("span"); tm.className = "muted small"; tm.textContent = ` ${m.name} ${m.ms} ms`;
   $("feed").firstChild && $("feed").firstChild.appendChild(tm);

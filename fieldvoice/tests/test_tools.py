@@ -84,3 +84,35 @@ def test_declarations_are_valid_for_gemini():
     for d in tools.FUNCTION_DECLARATIONS:
         types.FunctionDeclaration(**d)
         assert d["name"] in tools.TOOLS
+
+
+def test_fault_code_uses_vertex_ai_search_when_configured(monkeypatch):
+    from types import SimpleNamespace as NS
+
+    from app import gemini
+    calls = {}
+
+    class Models:
+        def generate_content(self, model, contents, config):
+            calls["tool"] = config.tools[0].retrieval.vertex_ai_search.datastore
+            ctx = NS(title="LG Inverter AC Service Manual.pdf", document_name=None, uri=None, page_number=42)
+            return NS(text="CH38 means low gas. Check flare joints for leaks.",
+                      candidates=[NS(grounding_metadata=NS(grounding_chunks=[NS(retrieved_context=ctx)]))])
+
+    monkeypatch.setenv("FAULT_CODE_DATASTORE", "projects/p/locations/global/collections/default_collection/dataStores/manuals")
+    monkeypatch.setattr(gemini, "client", lambda: NS(models=Models()))
+    r = tools.lookup_fault_code("CH38", "LG")
+    assert r["found"] and r["grounding"] == "Vertex AI Search"
+    assert r["sources"] == [{"manual": "LG Inverter AC Service Manual.pdf", "page": 42}]
+    assert calls["tool"].endswith("dataStores/manuals")
+
+
+def test_fault_code_falls_back_to_local_notes_if_search_fails(monkeypatch):
+    from app import gemini
+
+    def boom():
+        raise RuntimeError("no credentials")
+    monkeypatch.setenv("FAULT_CODE_DATASTORE", "x")
+    monkeypatch.setattr(gemini, "client", boom)
+    r = tools.lookup_fault_code("CH38", "LG")
+    assert r["found"] and r["grounding"] == "local notes" and "unavailable" in r["note"]

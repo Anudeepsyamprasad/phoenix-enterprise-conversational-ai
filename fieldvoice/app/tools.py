@@ -78,14 +78,66 @@ def check_van_stock(item: str, van_id: str = "VAN-07") -> dict:
 
 
 def lookup_fault_code(code: str, brand: str = "") -> dict:
+    """Grounded answer from the real service manuals.
+
+    If FAULT_CODE_DATASTORE is set, ask Gemini with Vertex AI Search grounding over the manual PDFs you
+    uploaded, and return the answer with the manual name and page it came from. Otherwise (or if that
+    fails) use the small local file app/data/fault_codes.json.
+    """
+    if os.environ.get("FAULT_CODE_DATASTORE"):
+        try:
+            return _grounded_fault_code(code, brand)
+        except Exception as e:  # keep the voice flow alive; say which source was used
+            local = _local_fault_code(code, brand)
+            local["note"] = f"Manual search unavailable ({type(e).__name__}); used local notes."
+            return local
+    return _local_fault_code(code, brand)
+
+
+def _local_fault_code(code: str, brand: str = "") -> dict:
     c = _norm(code).replace(" ", "").upper()
     b = _norm(brand)
     hits = [e for e in FAULT_CODES["entries"]
             if e["code"].upper() == c and (not b or e["brand"].lower() in b or b in e["brand"].lower())]
     if not hits:
         return {"found": False, "message": "This code is not in the loaded manuals. Do not guess; tell the technician."}
-    return {"found": True, "results": hits,
+    return {"found": True, "grounding": "local notes", "results": hits,
             "instruction": "Answer only from these steps and say the source manual and page."}
+
+
+GROUNDED_MODEL = os.environ.get("GROUNDED_MODEL", "gemini-3.8-flash")
+
+
+def _grounded_fault_code(code: str, brand: str = "") -> dict:
+    from google.genai import types
+
+    from .gemini import client
+
+    question = (f"{brand} appliance error code {code}: what does it mean and what are the repair steps? "
+                "Answer only from the provided service manuals, in at most 4 short steps. "
+                "If the manuals do not cover this code, say exactly NOT_FOUND.")
+    resp = client().models.generate_content(
+        model=GROUNDED_MODEL,
+        contents=question,
+        config=types.GenerateContentConfig(
+            temperature=0.1,
+            tools=[types.Tool(retrieval=types.Retrieval(
+                vertex_ai_search=types.VertexAISearch(datastore=os.environ["FAULT_CODE_DATASTORE"])))]),
+    )
+    answer = (resp.text or "").strip()
+    sources = []
+    gm = resp.candidates[0].grounding_metadata if resp.candidates else None
+    for ch in (gm.grounding_chunks or []) if gm else []:
+        rc = ch.retrieved_context
+        if rc:
+            src = {"manual": rc.title or rc.document_name or rc.uri, "page": rc.page_number}
+            if src not in sources:
+                sources.append(src)
+    if not answer or "NOT_FOUND" in answer or not sources:
+        return {"found": False, "grounding": "Vertex AI Search",
+                "message": "Not found in the uploaded manuals. Do not guess; tell the technician."}
+    return {"found": True, "grounding": "Vertex AI Search", "answer": answer, "sources": sources[:3],
+            "instruction": "Say these steps briefly in the technician's language and name the manual and page."}
 
 
 def prepare_closure(job_id: str, work_done: str, parts: list | None = None, labour_charge: int = 0,

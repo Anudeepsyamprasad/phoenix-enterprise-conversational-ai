@@ -22,10 +22,9 @@ from pydantic import BaseModel
 
 load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env"))
 
-from google import genai  # noqa: E402
 from google.genai import types  # noqa: E402
 
-from . import db, tools  # noqa: E402
+from . import db, gemini, tools  # noqa: E402
 from .prompts import SYSTEM_INSTRUCTION  # noqa: E402
 
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-live")
@@ -92,18 +91,17 @@ class LiveLink:
 @app.websocket("/ws/live")
 async def live(ws: WebSocket):
     await ws.accept()
-    if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-            or os.environ.get("GOOGLE_GENAI_USE_VERTEXAI")):
-        await ws.send_text(json.dumps({"type": "error", "message": "No API key. Put GEMINI_API_KEY in fieldvoice/.env"}))
+    problem = gemini.configured()
+    if problem:
+        await ws.send_text(json.dumps({"type": "error", "message": problem}))
         await ws.close()
         return
-    client = genai.Client()
     try:
-        async with client.aio.live.connect(model=MODEL, config=live_config()) as session:
+        async with gemini.client().aio.live.connect(model=MODEL, config=live_config()) as session:
             link = LiveLink(ws, session)
             LIVE.add(link)
             STATS["sessions"] += 1
-            await link.event("ready", model=MODEL)
+            await link.event("ready", model=MODEL, platform=gemini.describe())
             try:
                 await asyncio.gather(browser_to_gemini(ws, session, link), gemini_to_browser(ws, session, link))
             finally:
@@ -112,7 +110,10 @@ async def live(ws: WebSocket):
         pass
     except Exception as e:  # show the real error on the phone screen; it saves a lot of guessing
         try:
-            await ws.send_text(json.dumps({"type": "error", "message": f"{type(e).__name__}: {e}"}))
+            msg = f"{type(e).__name__}: {e}"
+            if "DefaultCredentials" in msg:
+                msg = "Not signed in to Google Cloud. Run: gcloud auth application-default login (GCP_SETUP.md step 2)"
+            await ws.send_text(json.dumps({"type": "error", "message": msg}))
             await ws.close()
         except Exception:
             pass
@@ -226,6 +227,8 @@ def state():
                       "price_note": f"${PRICE_IN}/min in, ${PRICE_OUT}/min out, Rs {USD_INR}/USD"},
         "live_sessions": len(LIVE),
         "model": MODEL,
+        "platform": gemini.describe(),
+        "manual_grounding": "Vertex AI Search" if os.environ.get("FAULT_CODE_DATASTORE") else "local notes",
     }
 
 
