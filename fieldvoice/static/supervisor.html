@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FieldVoice · Supervisor</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="sup">
+  <header class="bar">
+    <div><b>FieldVoice</b> <span class="muted">Supervisor desk · Vijayawada branch</span></div>
+    <div><span id="live" class="pill">0 live</span> <button id="reset" class="ghost">Reset demo data</button></div>
+  </header>
+
+  <main class="grid">
+    <section class="panel span2" id="approvalsPanel">
+      <h2>Discount approvals</h2>
+      <div id="approvals"><p class="muted">No requests yet.</p></div>
+    </section>
+
+    <section class="panel">
+      <h2>Voice-to-voice latency</h2>
+      <div class="kpis">
+        <div><span class="label">p50</span><span id="p50" class="big">–</span></div>
+        <div><span class="label">p90</span><span id="p90" class="big">–</span></div>
+        <div><span class="label">under 1 s</span><span id="u1" class="big">–</span></div>
+      </div>
+      <div id="bars" class="bars" title="Last 30 turns; line = 1 second"></div>
+      <p class="muted small">From end of speech to first reply audio, measured in the browser. Tool calls p50: <span id="toolms">–</span></p>
+    </section>
+
+    <section class="panel">
+      <h2>Unit economics</h2>
+      <div class="kpis">
+        <div><span class="label">per closure</span><span id="cpc" class="big">–</span></div>
+        <div><span class="label">closures</span><span id="ncl" class="big">0</span></div>
+        <div><span class="label">barge-ins</span><span id="barge" class="big">0</span></div>
+      </div>
+      <p class="muted small" id="econ"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Jobs</h2>
+      <table id="jobs"></table>
+    </section>
+
+    <section class="panel">
+      <h2>Van stock · VAN-07</h2>
+      <table id="stock"></table>
+    </section>
+
+    <section class="panel span2">
+      <h2>Action log</h2>
+      <ol id="actions" class="log"></ol>
+    </section>
+  </main>
+  <script src="/static/supervisor.js"></script>
+</body>
+</html>

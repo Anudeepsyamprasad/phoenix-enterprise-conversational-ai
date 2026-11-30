@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="te">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FieldVoice · Technician</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="tech">
+  <header class="bar">
+    <div><b>FieldVoice</b> <span class="muted">Ravi · VAN-07</span></div>
+    <span id="status" class="pill">offline</span>
+  </header>
+
+  <section class="hero">
+    <button id="mic" class="mic" aria-label="Start talking">
+      <svg viewBox="0 0 24 24" width="44" height="44"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+    </button>
+    <p id="hint" class="muted">Tap and speak Telugu, English or both</p>
+    <div class="meters">
+      <div class="meter"><span class="label">Voice-to-voice</span><span id="lat" class="big">–</span></div>
+      <div class="meter"><span class="label">Barge-ins</span><span id="barge" class="big">0</span></div>
+      <div class="meter"><span class="label">Mic level</span><div class="vu"><i id="vu"></i></div></div>
+    </div>
+  </section>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <section id="feed" class="feed" aria-live="polite"></section>
+
+  <details class="noise">
+    <summary>Noise test (for the demo)</summary>
+    <label><input type="checkbox" id="noiseOn"> Mix compressor noise into the mic</label>
+    <label>Level <input type="range" id="noiseLevel" min="0" max="1" step="0.05" value="0.35"> <span id="noiseVal">0.35</span></label>
+    <label>Or use a real recording (rooftop, compressor): <input type="file" id="noiseFile" accept="audio/*"></label>
+    <p class="muted small">The noise is added to what Gemini hears, so this tests the model, not your room.</p>
+  </details>
+
+  <form id="typed" class="typed">
+    <input id="typedText" placeholder="Type instead (testing)" autocomplete="off">
+    <button>Send</button>
+  </form>
+
+  <script src="/static/technician.js"></script>
+</body>
+</html>
