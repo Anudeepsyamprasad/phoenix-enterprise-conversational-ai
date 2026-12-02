@@ -134,21 +134,23 @@ Deploy with `./deploy.sh`. Tests: `python -m pytest -q` (no cloud needed).
 ## Repository layout
 
 ```
-fieldvoice/     The hackathon prototype (start here)
-  app/          FastAPI relay, Gemini setup, agent tools, prompt
-  static/       Technician phone screen and supervisor desk
-  tests/        Business-rule and relay tests
-backend/        Earlier Spring Boot backend skeleton (Project Phoenix)
-docs/           Earlier design docs and ADRs
+fieldvoice/                 The hackathon prototype (start here)
+  app/                      FastAPI relay, Gemini setup, agent tools, prompt
+  static/                   Technician phone screen and supervisor desk
+  tests/                    Business-rule and relay tests
+  GCP_SETUP.md, deploy.sh   Google Cloud setup and Cloud Run deploy
+docs/                       FieldVoice architecture and decisions, demo screenshots
+archive/project-phoenix/    Earlier Spring Boot skeleton and design docs (history)
+.github/workflows/          Tests run on every push
 ```
 
-This repo started as *Project Phoenix*, a learning project on enterprise conversational AI. The Spring Boot skeleton and
-docs are kept for history; FieldVoice is the active work.
+This repo started as *Project Phoenix*, a learning project on enterprise conversational AI built around Dialogflow CX.
+That work is kept in `archive/` for history; FieldVoice replaced it (see [docs/architecture.md](docs/architecture.md)).
 
 ## Security
 
 No secrets are stored in the current code. Google Cloud access uses Application Default Credentials locally and a service account
-on Cloud Run. `.env` is git-ignored. The Spring Boot datasource reads `DB_USERNAME` / `DB_PASSWORD` from the environment.
+on Cloud Run. `.env` is git-ignored. The archived Spring Boot datasource reads `DB_USERNAME` / `DB_PASSWORD` from the environment.
 
 ## Licence
 
