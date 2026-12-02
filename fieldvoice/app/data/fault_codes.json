@@ -1,0 +1,40 @@
+{
+  "_note": "Sample excerpts written for the demo. Before judging, replace these with text from the real service manuals you have, keeping the manual name and page so answers stay cited.",
+  "entries": [
+    {
+      "brand": "LG",
+      "code": "CH38",
+      "meaning": "Low refrigerant: the outdoor unit detects too little gas in the system (possible leak).",
+      "steps": ["Check flare joints and the service valve for oil marks (leak sign).", "Do a soap bubble or nitrogen pressure test before refilling.", "Fix the leak, vacuum the system, then charge gas by weight from the outdoor unit label."],
+      "source": "LG Inverter Split AC service manual (sample), page 42"
+    },
+    {
+      "brand": "LG",
+      "code": "CH05",
+      "meaning": "Communication error between indoor and outdoor units.",
+      "steps": ["Check the connecting cable for loose or swapped wires at both terminal blocks.", "Check the outdoor PCB fuse.", "Power cycle the unit for 3 minutes."],
+      "source": "LG Inverter Split AC service manual (sample), page 39"
+    },
+    {
+      "brand": "Voltas",
+      "code": "E4",
+      "meaning": "Outdoor unit protection: high discharge temperature or overload.",
+      "steps": ["Clean the outdoor coil; rooftop units collect heavy dust.", "Check the outdoor fan capacitor and fan speed.", "Check gas pressure; low gas also raises discharge temperature."],
+      "source": "Voltas Split AC service manual (sample), page 27"
+    },
+    {
+      "brand": "Voltas",
+      "code": "E1",
+      "meaning": "Room temperature sensor fault.",
+      "steps": ["Check the room thermistor connector on the indoor PCB.", "Measure the thermistor: about 10 kilo-ohm at 25 C.", "Replace the thermistor if open or shorted."],
+      "source": "Voltas Split AC service manual (sample), page 25"
+    },
+    {
+      "brand": "Samsung",
+      "code": "5E",
+      "meaning": "Fridge defrost sensor error.",
+      "steps": ["Unplug and check the defrost sensor wiring behind the freezer panel.", "Measure the sensor resistance and compare with the table on the same page.", "Replace the defrost sensor if out of range."],
+      "source": "Samsung Frost-Free Refrigerator service manual (sample), page 18"
+    }
+  ]
+}

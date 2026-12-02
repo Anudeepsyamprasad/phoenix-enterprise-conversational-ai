@@ -1,5 +1,7 @@
 # Project Phoenix
 
+> **Hackathon prototype:** [FieldVoice](fieldvoice/README.md), a Telugu-first voice agent on the Gemini Live API that lets AC technicians close jobs by speaking. Start there.
+
 A work-in-progress enterprise conversational AI platform built to explore how modern backend systems integrate with conversational interfaces.
 
 The goal of this project is not just to build a chatbot, but to understand the complete software development lifecycle—from identifying a business problem to designing, implementing, testing, and deploying a production-style application.
