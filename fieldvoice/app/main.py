@@ -27,7 +27,33 @@ from google.genai import types  # noqa: E402
 from . import db, gemini, tools  # noqa: E402
 from .prompts import SYSTEM_INSTRUCTION  # noqa: E402
 
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-live")
+# One or more Live model ids, comma separated; the first one that connects is used and remembered.
+MODELS = [m.strip() for m in os.environ.get(
+    "GEMINI_MODEL", "gemini-3.8-live,gemini-live-2.5-flash-native-audio").split(",") if m.strip()]
+MODEL = MODELS[0]
+
+
+def _model_missing(e: Exception) -> bool:
+    t = str(e).lower()
+    return any(k in t for k in ("not found", "404", "not supported", "unsupported", "invalid model", "1008"))
+
+
+async def open_live_session():
+    """Connect to the first Live model that exists in this project/region."""
+    global MODEL
+    last = None
+    for m in [MODEL] + [x for x in MODELS if x != MODEL]:
+        cm = gemini.client().aio.live.connect(model=m, config=live_config())
+        try:
+            session = await cm.__aenter__()
+        except Exception as e:
+            if _model_missing(e):
+                last = e
+                continue
+            raise
+        MODEL = m
+        return cm, session
+    raise RuntimeError(f"None of the Live models {MODELS} are available here. Last error: {last}")
 VOICE = os.environ.get("GEMINI_VOICE", "")
 # Prices per minute of audio, in USD. Check https://ai.google.dev/pricing for your model and update .env.
 PRICE_IN = float(os.environ.get("PRICE_AUDIO_IN_PER_MIN", "0.005"))
@@ -97,7 +123,8 @@ async def live(ws: WebSocket):
         await ws.close()
         return
     try:
-        async with gemini.client().aio.live.connect(model=MODEL, config=live_config()) as session:
+        cm, session = await open_live_session()
+        try:
             link = LiveLink(ws, session)
             LIVE.add(link)
             STATS["sessions"] += 1
@@ -106,6 +133,8 @@ async def live(ws: WebSocket):
                 await asyncio.gather(browser_to_gemini(ws, session, link), gemini_to_browser(ws, session, link))
             finally:
                 LIVE.discard(link)
+        finally:
+            await cm.__aexit__(None, None, None)
     except WebSocketDisconnect:
         pass
     except Exception as e:  # show the real error on the phone screen; it saves a lot of guessing

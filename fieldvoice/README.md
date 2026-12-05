@@ -41,7 +41,8 @@ give a discount over the limit without approval, or use stock the van doesn't ha
 FieldVoice runs on **Google Cloud**: Gemini Live on the Gemini Enterprise Agent Platform (formerly Vertex AI),
 Vertex AI Search over the service manuals, and Cloud Run hosting, all billed to your project. No API key.
 
-**Follow [GCP_SETUP.md](GCP_SETUP.md)** step by step. The short version once set up:
+**Fastest path: [TONIGHT.md](TONIGHT.md)** (Cloud Shell, `setup_gcp.sh` then `deploy.sh`, nothing to install).
+Full details: [GCP_SETUP.md](GCP_SETUP.md). The short version once set up:
 
 ```bash
 source .venv/bin/activate
