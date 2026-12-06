@@ -51,7 +51,7 @@ pip install -r requirements.txt
 cp .env.example .env                 # Windows: copy .env.example .env
 ```
 
-Open `.env` and set `GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID`. Leave `GOOGLE_GENAI_USE_ENTERPRISE=true` and `GOOGLE_CLOUD_LOCATION=global`.
+Open `.env` and set `GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID`. Leave `GOOGLE_GENAI_USE_ENTERPRISE=true` and `GOOGLE_CLOUD_LOCATION=asia-south1` (Mumbai; Gemini 3.8 Live is available there).
 
 ```bash
 uvicorn app.main:app --reload

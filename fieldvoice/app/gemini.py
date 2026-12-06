@@ -5,7 +5,7 @@ project, billed to your credits, signed in with Google Cloud credentials (no API
 Set in .env:
     GOOGLE_GENAI_USE_ENTERPRISE=true
     GOOGLE_CLOUD_PROJECT=your-project-id
-    GOOGLE_CLOUD_LOCATION=global
+    GOOGLE_CLOUD_LOCATION=asia-south1
 
 Fallback for quick local tests only: GEMINI_API_KEY from AI Studio.
 """
@@ -34,7 +34,7 @@ def configured() -> str | None:
 def describe() -> str:
     if use_platform():
         return (f"Gemini Enterprise Agent Platform · project {os.environ.get('GOOGLE_CLOUD_PROJECT')} · "
-                f"{os.environ.get('GOOGLE_CLOUD_LOCATION', 'global')}")
+                f"{os.environ.get('GOOGLE_CLOUD_LOCATION', 'asia-south1')}")
     return "Gemini API key (AI Studio)"
 
 
@@ -46,7 +46,7 @@ def client() -> genai.Client:
     if _client is None:
         if use_platform():
             _client = genai.Client(vertexai=True, project=os.environ["GOOGLE_CLOUD_PROJECT"],
-                                   location=os.environ.get("GOOGLE_CLOUD_LOCATION", "global"))
+                                   location=os.environ.get("GOOGLE_CLOUD_LOCATION", "asia-south1"))
         else:
             _client = genai.Client()
     return _client
