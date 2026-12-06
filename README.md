@@ -8,7 +8,7 @@ Track: **PS02, Voice-Driven Agentic Workflow Automation**.
 | | |
 |---|---|
 | Demo video (1–2 min) | `[ADD LINK BEFORE SUBMISSION]` |
-| Live prototype (Cloud Run) | `[ADD LINK AFTER DEPLOY]` · supervisor desk at `/supervisor` |
+| Live prototype (Cloud Run) | <https://fieldvoice-he5yi46rcq-el.a.run.app> · supervisor desk at [`/supervisor`](https://fieldvoice-he5yi46rcq-el.a.run.app/supervisor) |
 | Code | [`fieldvoice/`](fieldvoice/) · setup in [`fieldvoice/GCP_SETUP.md`](fieldvoice/GCP_SETUP.md) |
 | Team | Phoenix · Rotta Anudeep Syamprasad |
 
@@ -38,7 +38,7 @@ The technician talks, in Telugu, English or a mix of both, the way they actually
 4. A discount over the technician's limit goes to the **supervisor desk** for live approval; the decision is spoken back.
 5. On *yes*, it **closes the job, deducts van stock, records the payment and generates a receipt**.
 6. *"Undo cheyyi"* reverses the last action. Every action is logged.
-7. Ask about an error code (*"LG AC lo CH38 vasthundi"*) and it answers from the **real service manuals**, naming the manual and page.
+7. Ask about an error code (*"LG AC lo CH38 vasthundi"*) and it answers from the service manuals, naming the manual and page.
 
 ## Answering the judges' shortlist feedback
 
@@ -59,7 +59,7 @@ Numbers in brackets are filled in from real test runs before submission; nothing
 | Indic / code-switched speech | Telugu, English and Telugu-English; agent replies in the technician's own mix, never switches to another language |
 | Interruptions | Barge-in clears playback instantly; corrections ("kaadu, UPI") re-draft the closure |
 | Noise resilience | Noise-test panel with compressor noise or a real recording; turn-taking tuned for noise |
-| Grounded answers | Fault codes answered only from manual PDFs via **Vertex AI Search** grounding, citing manual and page; says so when a code isn't found |
+| Grounded answers | Fault codes answered only from a cited source (manual and page) via **Vertex AI Search** grounding; says so when a code isn't found. The live demo uses sample manual notes until the manual data store is loaded |
 | Real backend action | Jobs, van stock, approvals, payments, receipts and action log in a database; rules enforced in Python |
 | Visible latency | On every turn, on both screens |
 | ROI / unit economics | Supervisor desk computes rupees per closure from actual audio minutes |
@@ -97,6 +97,7 @@ Gemini decides **what** to do; plain Python decides **whether it is allowed**:
 
 - **Cost per closure:** about ₹4–10, from Gemini Live audio prices ($0.005/min in, $0.018/min out, read 26 Nov 2026),
   about 2 minutes per job, 3–5× for context and tool turns. The supervisor desk shows the live figure.
+- **Measured in the live demo:** one voice closure took `[__ s]` and cost `[₹__]` (supervisor desk), against the ₹4–10 estimate.
 - **Payback:** one blocked unapproved ₹300 discount covers roughly 30–75 closures.
 - **Pilot metrics:** closure time vs. the typed form, share of jobs closed on site, stock mismatches caught,
   unapproved discounts blocked, task success rate, p50 latency.
@@ -129,7 +130,12 @@ Deploy with `./deploy.sh`. Tests: `python -m pytest -q` (no cloud needed).
 - Demo data: one technician (VAN-07), three seeded jobs, SQLite on a single Cloud Run instance.
 - Receipt "SMS" is logged, not sent.
 - Latency is measured in the browser from the end of speech to the first reply audio, so it includes Gemini's end-of-speech wait and any tool call in that turn.
-- The idea deck described a Spring Boot backend; the prototype uses a Python relay to ship faster. The tool API maps one to one.
+- **Stack change from the idea deck:** the deck named Spring Boot, React and PostgreSQL. The prototype uses Python FastAPI,
+  plain HTML/JS and SQLite so it could ship in a week. The production plan is Spring Boot on Cloud Run with **Cloud SQL
+  (PostgreSQL)**; the seven tool calls map one to one, so the Gemini side does not change.
+- Fault-code answers in the live demo come from sample manual notes (`fieldvoice/app/data/fault_codes.json`, marked
+  "sample"). Vertex AI Search grounding is built and tested; it switches on when `FAULT_CODE_DATASTORE` points at a
+  data store of real manual PDFs.
 
 ## Repository layout
 
