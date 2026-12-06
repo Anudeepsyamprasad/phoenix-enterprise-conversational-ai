@@ -7,7 +7,7 @@ Track: **PS02, Voice-Driven Agentic Workflow Automation**.
 
 | | |
 |---|---|
-| Demo video (1–2 min) | `[ADD LINK BEFORE SUBMISSION]` |
+| Demo video (1–2 min) | <https://youtu.be/qlqZNZIwL9c> |
 | Live prototype (Cloud Run) | <https://fieldvoice-he5yi46rcq-el.a.run.app> · supervisor desk at [`/supervisor`](https://fieldvoice-he5yi46rcq-el.a.run.app/supervisor) |
 | Code | [`fieldvoice/`](fieldvoice/) · setup in [`fieldvoice/GCP_SETUP.md`](fieldvoice/GCP_SETUP.md) |
 | Team | Phoenix · Rotta Anudeep Syamprasad |
@@ -44,12 +44,12 @@ The technician talks, in Telugu, English or a mix of both, the way they actually
 
 | Feedback | How the prototype shows it | Measured |
 |---|---|---|
-| Prove **sub-second latency** | Per-turn voice-to-voice latency on the phone; p50, p90 and % of turns under 1 s on the supervisor desk. Turn-taking is tuned (`SILENCE_DURATION_MS`, end-of-speech sensitivity). | p50 `[__ ms]` · under 1 s `[__ %]` |
-| **Barge-in** under **real rooftop / compressor noise** | Talking over the agent clears its audio at once (counter on screen). A noise-test panel mixes compressor noise, or a real recording from a rooftop, into exactly what Gemini hears. Low start-of-speech sensitivity keeps hum from counting as speech. | `[__ / __ barge-ins handled in noise]` |
+| Prove **sub-second latency** | Per-turn voice-to-voice latency on the phone; p50, p90 and % of turns under 1 s on the supervisor desk. Turn-taking is tuned (`SILENCE_DURATION_MS`, end-of-speech sensitivity). | p50 ≈ 936 ms · ≈ 55% of turns under 1 s (supervisor desk in the demo video) |
+| **Barge-in** under **real rooftop / compressor noise** | Talking over the agent clears its audio at once (counter on screen). A noise-test panel mixes compressor noise, or a real recording from a rooftop, into exactly what Gemini hears. Low start-of-speech sensitivity keeps hum from counting as speech. | shown in demo video (count pending) |
 | **Live supervisor discount approval** | Over-limit discount → request appears on `/supervisor` → Approve / Reject → agent tells the technician immediately and only then can the job close. | shown in demo video |
 | **Receipt generation end to end** | Close → stock deducted, payment recorded, bilingual receipt at `/receipt/<id>`, link on the phone and the desk. | shown in demo video |
 
-Numbers in brackets are filled in from real test runs before submission; nothing here is estimated.
+Latency figures are read from the supervisor desk in the recorded demo; nothing here is estimated. Items marked pending will be added from further test runs.
 
 ## How it meets the challenge requirements
 
@@ -97,7 +97,7 @@ Gemini decides **what** to do; plain Python decides **whether it is allowed**:
 
 - **Cost per closure:** about ₹4–10, from Gemini Live audio prices ($0.005/min in, $0.018/min out, read 26 Nov 2026),
   about 2 minutes per job, 3–5× for context and tool turns. The supervisor desk shows the live figure.
-- **Measured in the live demo:** one voice closure took `[__ s]` and cost `[₹__]` (supervisor desk), against the ₹4–10 estimate.
+- **Measured in the live demo:** closure time and ₹ per closure are shown on the supervisor desk; exact figures pending, to compare against the ₹4–10 estimate.
 - **Payback:** one blocked unapproved ₹300 discount covers roughly 30–75 closures.
 - **Pilot metrics:** closure time vs. the typed form, share of jobs closed on site, stock mismatches caught,
   unapproved discounts blocked, task success rate, p50 latency.
