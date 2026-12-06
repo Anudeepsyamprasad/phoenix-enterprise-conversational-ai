@@ -33,8 +33,14 @@ def find_stock(van_id: str, item: str) -> list[dict]:
         words = [_norm(r["name"])] + [_norm(a) for a in r["aliases"].split(",")]
         score = 0
         for w in words:
-            if w and (w in q or q in w):
-                score = max(score, len(w))
+            if not w:
+                continue
+            if w == q:                      # said exactly an alias: "gas", "capacitor"
+                score = max(score, 1000)
+            elif w in q:                    # alias inside what was said: "r32 gas 1.5"
+                score = max(score, 100 + len(w))
+            elif q in w:                    # what was said is part of a longer name (weakest)
+                score = max(score, len(q))
         if score:
             scored.append((score, r))
     scored.sort(key=lambda s: -s[0])
