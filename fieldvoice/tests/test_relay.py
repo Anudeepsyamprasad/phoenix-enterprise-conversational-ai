@@ -87,3 +87,32 @@ def test_relay_runs_tools_and_streams_audio(monkeypatch):
         assert fake.client_content and fake.client_content[0].startswith("[SUPERVISOR]")
         state = c.get("/api/state").json()
         assert state["approvals"][0]["status"] == "approved"
+
+
+def test_falls_back_to_next_live_model(monkeypatch):
+    db.init(reset=True)
+    fake = FakeSession()
+    tried = []
+
+    class Missing:
+        async def __aenter__(self):
+            raise Exception("1008 None. models/gemini-3.8-live is not found for API version v1")
+
+        async def __aexit__(self, *a):
+            return False
+
+    class FakeClient:
+        class aio:
+            class live:
+                @staticmethod
+                def connect(model, config):
+                    tried.append(model)
+                    return Missing() if model == "gemini-3.8-live" else FakeConnect(fake)
+
+    monkeypatch.setattr(main, "MODELS", ["gemini-3.8-live", "gemini-live-2.5-flash-native-audio"])
+    monkeypatch.setattr(main, "MODEL", "gemini-3.8-live")
+    monkeypatch.setattr(main.gemini, "client", lambda: FakeClient)
+    with TestClient(main.app) as c, c.websocket_connect("/ws/live") as ws:
+        ready = json.loads(ws.receive_text())
+        assert ready["type"] == "ready" and ready["model"] == "gemini-live-2.5-flash-native-audio"
+    assert tried == ["gemini-3.8-live", "gemini-live-2.5-flash-native-audio"]

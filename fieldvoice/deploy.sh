@@ -4,7 +4,8 @@ set -euo pipefail
 PROJECT=$(gcloud config get-value project)
 SA="fieldvoice-run@${PROJECT}.iam.gserviceaccount.com"
 DATASTORE=$(grep -E '^FAULT_CODE_DATASTORE=' .env 2>/dev/null | cut -d= -f2- || true)
-MODEL=$(grep -E '^GEMINI_MODEL=' .env 2>/dev/null | cut -d= -f2- || echo gemini-3.8-live)
+MODEL=$(grep -E '^GEMINI_MODEL=' .env 2>/dev/null | cut -d= -f2- || true)
+MODEL=${MODEL:-gemini-3.8-live,gemini-live-2.5-flash-native-audio}
 
 gcloud run deploy fieldvoice \
   --source . \
@@ -14,7 +15,7 @@ gcloud run deploy fieldvoice \
   --timeout 3600 \
   --session-affinity \
   --max-instances 1 \
-  --set-env-vars "GOOGLE_GENAI_USE_ENTERPRISE=true,GOOGLE_CLOUD_PROJECT=${PROJECT},GOOGLE_CLOUD_LOCATION=global,GEMINI_MODEL=${MODEL},FAULT_CODE_DATASTORE=${DATASTORE}"
+  --set-env-vars "^@^GOOGLE_GENAI_USE_ENTERPRISE=true@GOOGLE_CLOUD_PROJECT=${PROJECT}@GOOGLE_CLOUD_LOCATION=global@GEMINI_MODEL=${MODEL}@FAULT_CODE_DATASTORE=${DATASTORE}"
 
 URL=$(gcloud run services describe fieldvoice --region asia-south1 --format 'value(status.url)')
 gcloud run services update fieldvoice --region asia-south1 --update-env-vars "PUBLIC_BASE_URL=${URL}" >/dev/null
