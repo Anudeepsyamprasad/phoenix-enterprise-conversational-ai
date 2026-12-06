@@ -3,6 +3,7 @@
 set -euo pipefail
 PROJECT=$(gcloud config get-value project)
 SA="fieldvoice-run@${PROJECT}.iam.gserviceaccount.com"
+BSA="fieldvoice-build@${PROJECT}.iam.gserviceaccount.com"
 DATASTORE=$(grep -E '^FAULT_CODE_DATASTORE=' .env 2>/dev/null | cut -d= -f2- || true)
 MODEL=$(grep -E '^GEMINI_MODEL=' .env 2>/dev/null | cut -d= -f2- || true)
 MODEL=${MODEL:-gemini-3.8-live,gemini-live-2.5-flash-native-audio}
@@ -11,6 +12,7 @@ gcloud run deploy fieldvoice \
   --source . \
   --region asia-south1 \
   --service-account "$SA" \
+  --build-service-account "projects/${PROJECT}/serviceAccounts/${BSA}" \
   --allow-unauthenticated \
   --timeout 3600 \
   --session-affinity \
