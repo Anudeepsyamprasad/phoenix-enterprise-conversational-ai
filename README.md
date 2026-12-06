@@ -5,6 +5,8 @@
 Entry for **Build with Google Gemini: Voice & Conversational AI Challenge** (Hack2skill, India).
 Track: **PS02, Voice-Driven Agentic Workflow Automation**.
 
+[![FieldVoice demo video](docs/screenshots/demo-video-thumbnail.png)](https://youtu.be/qlqZNZIwL9c)
+
 | | |
 |---|---|
 | Demo video (1–2 min) | <https://youtu.be/qlqZNZIwL9c> |
@@ -49,7 +51,7 @@ The technician talks, in Telugu, English or a mix of both, the way they actually
 | **Live supervisor discount approval** | Over-limit discount → request appears on `/supervisor` → Approve / Reject → agent tells the technician immediately and only then can the job close. | shown in demo video |
 | **Receipt generation end to end** | Close → stock deducted, payment recorded, bilingual receipt at `/receipt/<id>`, link on the phone and the desk. | shown in demo video |
 
-Latency figures are read from the supervisor desk in the recorded demo; nothing here is estimated. Items marked pending will be added from further test runs.
+Latency figures are read from the supervisor desk in the recorded demo; nothing here is estimated. Items marked pending are shown live on the supervisor desk but have not yet been recorded from a repeatable test run, so no number is quoted.
 
 ## How it meets the challenge requirements
 
@@ -109,11 +111,12 @@ cd fieldvoice
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env        # set GOOGLE_CLOUD_PROJECT; full steps in GCP_SETUP.md
+gcloud auth application-default login
 uvicorn app.main:app --reload
 ```
 
 Open `http://localhost:8000` (technician) and `http://localhost:8000/supervisor`.
-Deploy with `./deploy.sh`. Tests: `python -m pytest -q` (no cloud needed).
+To deploy, run `./setup_gcp.sh YOUR_PROJECT_ID` once in Cloud Shell (APIs and service accounts), then `./deploy.sh`. Tests: `python -m pytest -q` (no cloud needed).
 
 ## Demo script (≈ 90 s)
 
@@ -145,7 +148,7 @@ fieldvoice/                 The hackathon prototype (start here)
   static/                   Technician phone screen and supervisor desk
   tests/                    Business-rule and relay tests
   GCP_SETUP.md, deploy.sh   Google Cloud setup and Cloud Run deploy
-docs/                       FieldVoice architecture and decisions, demo screenshots
+docs/                       FieldVoice architecture and decisions, demo video thumbnail
 archive/project-phoenix/    Earlier Spring Boot skeleton and design docs (history)
 .github/workflows/          Tests run on every push
 ```
