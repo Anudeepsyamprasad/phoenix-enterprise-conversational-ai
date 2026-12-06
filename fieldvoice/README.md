@@ -30,7 +30,7 @@ Supervisor desk (/supervisor) ── approve / reject ─┘  → decision is sp
 | Discount over ₹200 goes to the supervisor live; the decision is spoken back | `request_discount_approval`, `/supervisor` |
 | Receipt generated and "sent" (demo SMS) | `/receipt/<id>` |
 | Voice undo: "undo cheyyi" reopens the job, returns stock, voids the receipt | `undo_last_action` |
-| Fault-code answers grounded in real manual PDFs with Vertex AI Search, citing manual and page | `lookup_fault_code` in `app/tools.py` |
+| Fault-code answers grounded in manual PDFs with Vertex AI Search, citing manual and page (the live demo uses sample notes until the data store is loaded) | `lookup_fault_code` in `app/tools.py` |
 | Visible latency (per turn, p50, p90, % under 1 s), barge-in count, cost per closure | phone screen + `/supervisor` |
 
 The business rules live in plain Python, not in the prompt, so the model cannot close a job without a yes,
@@ -41,7 +41,15 @@ give a discount over the limit without approval, or use stock the van doesn't ha
 FieldVoice runs on **Google Cloud**: Gemini Live on the Gemini Enterprise Agent Platform (formerly Vertex AI),
 Vertex AI Search over the service manuals, and Cloud Run hosting, all billed to your project. No API key.
 
-**Fastest path: [TONIGHT.md](TONIGHT.md)** (Cloud Shell, `setup_gcp.sh` then `deploy.sh`, nothing to install).
+**Fastest path:** open Google Cloud Shell (nothing to install) and run:
+
+```bash
+git clone https://github.com/Anudeepsyamprasad/phoenix-enterprise-conversational-ai.git
+cd phoenix-enterprise-conversational-ai/fieldvoice
+./setup_gcp.sh YOUR_PROJECT_ID   # enables APIs, creates service accounts
+./deploy.sh                      # prints the phone link and the supervisor link
+```
+
 Full details: [GCP_SETUP.md](GCP_SETUP.md). The short version once set up:
 
 ```bash
@@ -65,10 +73,10 @@ it is the real error from Google Cloud; GCP_SETUP.md step 4 lists the common one
    The answer cites the manual page.
 7. End on the supervisor desk: p50 latency, % under 1 second, barge-ins, cost per closure.
 
-Record real rooftop/compressor noise on your phone (30 seconds is enough) and load it in the Noise test panel;
-judges asked for real noise.
+The Noise test panel accepts a real rooftop or compressor recording (30 seconds is enough), so noise resilience
+can be shown with real noise rather than a synthetic hum.
 
-## Known limits (be honest about these in the video)
+## Known limits
 
 - Without a Vertex AI Search data store, fault codes fall back to sample notes in `app/data/fault_codes.json`.
 - Receipt "SMS" is logged, not sent.
