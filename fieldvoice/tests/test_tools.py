@@ -116,3 +116,10 @@ def test_fault_code_falls_back_to_local_notes_if_search_fails(monkeypatch):
     monkeypatch.setattr(gemini, "client", boom)
     r = tools.lookup_fault_code("CH38", "LG")
     assert r["found"] and r["grounding"] == "local notes" and "unavailable" in r["note"]
+
+
+def test_plain_gas_means_r32_not_r410a():
+    # found in the first live demo: "gas" matched "R410A refrigerant gas" because the longer name won
+    assert [r["sku"] for r in tools.find_stock("VAN-07", "gas")] == ["GAS-R32"]
+    assert [r["sku"] for r in tools.find_stock("VAN-07", "R410 gas")] == ["GAS-R410"]
+    assert [r["sku"] for r in tools.find_stock("VAN-07", "35 capacitor")] == ["CAP-35"]

@@ -30,5 +30,6 @@ done
 echo "4/4 Writing .env..."
 [ -f .env ] || cp .env.example .env
 sed -i "s|^GOOGLE_CLOUD_PROJECT=.*|GOOGLE_CLOUD_PROJECT=${PROJECT}|" .env
+sed -i "s|^GOOGLE_CLOUD_LOCATION=global$|GOOGLE_CLOUD_LOCATION=asia-south1|" .env
 
 echo "Done. Wait 1 minute for permissions to apply, then: ./deploy.sh"
